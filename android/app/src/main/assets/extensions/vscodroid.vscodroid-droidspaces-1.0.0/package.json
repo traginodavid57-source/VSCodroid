@@ -1,0 +1,19 @@
+{
+  "name": "vscodroid-droidspaces",
+  "publisher": "vscodroid",
+  "version": "1.0.0",
+  "displayName": "Droidspaces",
+  "description": "Open an interactive terminal in a running Droidspaces container.",
+  "engines": { "vscode": "^1.96.0" },
+  "main": "./extension.js",
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "activationEvents": ["onTerminalProfile:vscodroid.droidspaces"],
+  "contributes": {
+    "commands": [
+      { "command": "vscodroid.droidspaces.open", "category": "Droidspaces", "title": "%open%", "enablement": "isWorkspaceTrusted" }
+    ],
+    "terminal": {
+      "profiles": [{ "id": "vscodroid.droidspaces", "title": "Droidspaces", "icon": "terminal-linux" }]
+    }
+  }
+}

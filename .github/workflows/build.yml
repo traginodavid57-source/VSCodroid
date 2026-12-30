@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, feature/droidspaces]
 
 # A pull request supersedes its own earlier run. A push to main never does: the
 # group is the commit for a push, so a newer push cannot cancel the run of the
@@ -70,6 +70,9 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+
+      - name: Test Droidspaces terminal
+        run: node scripts/test-droidspaces.js
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
