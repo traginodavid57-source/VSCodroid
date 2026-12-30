@@ -157,14 +157,16 @@ def document_problems(manifest):
 
 
 def main() -> int:
-    if not MANIFEST.is_file():
-        print(f"FAIL {MANIFEST.name} is missing, so nothing pins what pip is offered", file=sys.stderr)
+    # Match the wheel page selected by the app for the packaged libcrypto.
+    pin = REPO / "wheelhouse-openssl3.json" if bundled_openssl_major() == "3" else MANIFEST
+    if not pin.is_file():
+        print(f"FAIL {pin.name} is missing, so nothing pins what pip is offered", file=sys.stderr)
         return 1
 
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    manifest = json.loads(pin.read_text(encoding="utf-8"))
     declared = manifest.get("python-version")
     if not declared:
-        print(f"FAIL {MANIFEST.name} does not name a python-version", file=sys.stderr)
+        print(f"FAIL {pin.name} does not name a python-version", file=sys.stderr)
         return 1
 
     problems = page_problems(manifest, declared)

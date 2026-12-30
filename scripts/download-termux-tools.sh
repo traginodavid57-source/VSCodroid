@@ -29,9 +29,6 @@ REQUIRED_PACKAGES=(
     pcre2
     libcurl
     openssl
-    # Compatibility runtime for on-demand toolchains (ruby, codex) and wheels
-    # that still link libssl.so.3 / libcrypto.so.3 after Termux moved openssl to 4.x.
-    openssl3
     zlib
     # libcurl links libzstd.so.1 directly (shared with Python's _zstd module).
     zstd
@@ -88,7 +85,7 @@ get_sonames() {
         libiconv)          echo "libiconv.so" ;;
         libandroid-support) echo "libandroid-support.so" ;;
         libcurl)           echo "libcurl.so" ;;
-        openssl)           echo "libssl.so.4 libcrypto.so.4" ;;
+        openssl)           echo "libssl.so.$openssl_major libcrypto.so.$openssl_major" ;;
         openssl3)          echo "libssl.so.3 libcrypto.so.3" ;;
         pcre2)             echo "libpcre2-8.so" ;;
         libexpat)          echo "libexpat.so.1" ;;
@@ -117,7 +114,7 @@ get_sonames() {
 # Packages that have shared libraries to extract (not bash/git; those go to jniLibs)
 LIB_PACKAGES=(
     readline ncurses libiconv libandroid-support
-    libcurl openssl openssl3 pcre2 libexpat
+    libcurl openssl pcre2 libexpat
     libnghttp2 libnghttp3 libngtcp2 libssh2 zlib zstd
     libevent utf8proc libandroid-glob libedit ldns
     krb5 libresolv-wrapper
@@ -132,6 +129,18 @@ cd "$WORK_DIR"
 
 # --- Step 1: the package index, its signature, and what it resolves to ---
 termux_fetch_index
+# Mirrors can be on either side of the OpenSSL 4 transition.
+openssl_version="$(termux_pkg_version openssl)"
+case "${openssl_version#*:}" in
+    3.*) openssl_major=3 ;;
+    4.*)
+        openssl_major=4
+        # Ruby, Codex and older Python wheels still require the 3.x ABI.
+        REQUIRED_PACKAGES+=(openssl3)
+        LIB_PACKAGES+=(openssl3)
+        ;;
+    *) echo "Unsupported Termux openssl version: $openssl_version" >&2; exit 1 ;;
+esac
 termux_resolve_packages resolved-termux-tools.tsv "${REQUIRED_PACKAGES[@]}"
 
 # --- Step 2: Download .deb files, each checked against the signed index ---

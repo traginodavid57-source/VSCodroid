@@ -1649,6 +1649,7 @@ install like any other package:
   `pydantic` wants a later one, so install it as `pip install "pydantic<2.13"`.
 - `psutil` 7.2.2, which `ipykernel` needs for Jupyter notebooks
 - `cryptography` 51.0.1, with `cffi` 2.1.1, which it needs to load
+- `cryptography` 50.0.2 (OpenSSL 3), with `cffi` 2.1.1, which it needs to load
 - `bcrypt` 5.1.0
 - `argon2-cffi-bindings` 26.2.0, which `argon2-cffi` needs (alongside `cffi` 2.1.1)
 - `watchfiles` 1.3.0, which `uvicorn --reload` uses
